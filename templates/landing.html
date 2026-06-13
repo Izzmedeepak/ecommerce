@@ -1,0 +1,246 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>AnalytiQ — E-Commerce Intelligence Platform</title>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=Space+Grotesk:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+*{margin:0;padding:0;box-sizing:border-box}
+:root{
+  --ink:#0a0a14;
+  --surface:#0f0f1e;
+  --card:rgba(255,255,255,0.04);
+  --border:rgba(255,255,255,0.08);
+  --accent:#6c63ff;
+  --accent2:#00d4aa;
+  --accent3:#ff6b6b;
+  --text:#e8e8f0;
+  --muted:rgba(232,232,240,0.45);
+}
+html{scroll-behavior:smooth}
+body{background:var(--ink);color:var(--text);font-family:'Inter',sans-serif;overflow-x:hidden}
+
+/* Canvas BG */
+#bg-canvas{position:fixed;top:0;left:0;width:100%;height:100%;z-index:0;pointer-events:none}
+
+/* NAV */
+nav{position:fixed;top:0;width:100%;z-index:100;padding:20px 60px;display:flex;align-items:center;justify-content:space-between;background:rgba(10,10,20,0.7);backdrop-filter:blur(20px);border-bottom:1px solid var(--border)}
+.nav-logo{font-family:'Space Grotesk',sans-serif;font-size:22px;font-weight:700;color:#fff;letter-spacing:-0.5px}
+.nav-logo span{color:var(--accent)}
+.nav-links{display:flex;gap:40px;align-items:center}
+.nav-links a{color:var(--muted);text-decoration:none;font-size:14px;font-weight:500;transition:color .2s}
+.nav-links a:hover{color:#fff}
+.nav-cta{background:var(--accent);color:#fff;padding:10px 24px;border-radius:8px;font-size:14px;font-weight:600;text-decoration:none;transition:all .2s}
+.nav-cta:hover{background:#7c74ff;transform:translateY(-1px)}
+
+/* HERO */
+.hero{position:relative;z-index:1;min-height:100vh;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:120px 40px 80px}
+.hero-badge{display:inline-flex;align-items:center;gap:8px;background:rgba(108,99,255,0.15);border:1px solid rgba(108,99,255,0.3);border-radius:100px;padding:6px 16px;font-size:12px;font-weight:600;letter-spacing:1px;text-transform:uppercase;color:var(--accent);margin-bottom:32px}
+.hero-badge::before{content:'';width:6px;height:6px;border-radius:50%;background:var(--accent2);animation:pulse 2s infinite}
+@keyframes pulse{0%,100%{opacity:1;transform:scale(1)}50%{opacity:.5;transform:scale(1.3)}}
+h1{font-family:'Space Grotesk',sans-serif;font-size:clamp(44px,6vw,82px);font-weight:700;line-height:1.05;letter-spacing:-2px;margin-bottom:24px}
+h1 .line2{color:var(--accent)}
+.hero-sub{font-size:18px;color:var(--muted);max-width:580px;line-height:1.7;margin-bottom:48px}
+.hero-btns{display:flex;gap:16px;justify-content:center;flex-wrap:wrap}
+.btn-primary{background:var(--accent);color:#fff;padding:16px 36px;border-radius:10px;font-size:15px;font-weight:600;text-decoration:none;transition:all .2s;display:inline-flex;align-items:center;gap:8px}
+.btn-primary:hover{background:#7c74ff;transform:translateY(-2px);box-shadow:0 12px 40px rgba(108,99,255,.4)}
+.btn-secondary{background:transparent;color:#fff;padding:16px 36px;border-radius:10px;font-size:15px;font-weight:600;text-decoration:none;border:1px solid var(--border);transition:all .2s}
+.btn-secondary:hover{border-color:rgba(255,255,255,.3);background:var(--card)}
+.hero-stats{display:flex;gap:48px;margin-top:72px;justify-content:center;flex-wrap:wrap}
+.stat-item{text-align:center}
+.stat-num{font-family:'Space Grotesk',sans-serif;font-size:36px;font-weight:700;color:#fff}
+.stat-num span{color:var(--accent)}
+.stat-label{font-size:13px;color:var(--muted);margin-top:4px;text-transform:uppercase;letter-spacing:.5px}
+
+/* FEATURES */
+.section{position:relative;z-index:1;padding:100px 60px}
+.section-label{font-size:12px;font-weight:600;letter-spacing:2px;text-transform:uppercase;color:var(--accent);margin-bottom:16px}
+.section-title{font-family:'Space Grotesk',sans-serif;font-size:clamp(32px,4vw,52px);font-weight:700;letter-spacing:-1px;margin-bottom:16px}
+.section-sub{color:var(--muted);font-size:17px;max-width:540px;line-height:1.7}
+.features-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:24px;margin-top:64px}
+.feat-card{background:var(--card);border:1px solid var(--border);border-radius:16px;padding:32px;transition:all .3s;position:relative;overflow:hidden}
+.feat-card::before{content:'';position:absolute;top:0;left:0;right:0;height:2px;background:linear-gradient(90deg,transparent,var(--accent),transparent);opacity:0;transition:.3s}
+.feat-card:hover{border-color:rgba(108,99,255,.4);transform:translateY(-4px);background:rgba(255,255,255,.06)}
+.feat-card:hover::before{opacity:1}
+.feat-icon{width:48px;height:48px;border-radius:12px;display:flex;align-items:center;justify-content:center;font-size:22px;margin-bottom:20px}
+.feat-icon.purple{background:rgba(108,99,255,.15)}
+.feat-icon.teal{background:rgba(0,212,170,.12)}
+.feat-icon.red{background:rgba(255,107,107,.12)}
+.feat-icon.orange{background:rgba(255,165,0,.12)}
+.feat-icon.blue{background:rgba(59,130,246,.12)}
+.feat-icon.pink{background:rgba(236,72,153,.12)}
+.feat-title{font-family:'Space Grotesk',sans-serif;font-size:18px;font-weight:600;margin-bottom:10px}
+.feat-desc{font-size:14px;color:var(--muted);line-height:1.7}
+
+/* HOW IT WORKS */
+.how-section{position:relative;z-index:1;padding:100px 60px;background:rgba(255,255,255,.02);border-top:1px solid var(--border);border-bottom:1px solid var(--border)}
+.steps{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:0;margin-top:64px;position:relative}
+.steps::before{content:'';position:absolute;top:32px;left:10%;right:10%;height:1px;background:linear-gradient(90deg,transparent,var(--border),var(--border),transparent);z-index:0}
+.step{text-align:center;position:relative;z-index:1;padding:0 20px}
+.step-num{width:64px;height:64px;border-radius:50%;background:var(--surface);border:2px solid var(--accent);display:flex;align-items:center;justify-content:center;margin:0 auto 20px;font-family:'Space Grotesk',sans-serif;font-size:20px;font-weight:700;color:var(--accent)}
+.step-title{font-size:16px;font-weight:600;margin-bottom:8px}
+.step-desc{font-size:13px;color:var(--muted);line-height:1.6}
+
+/* CTA */
+.cta-section{position:relative;z-index:1;padding:100px 60px;text-align:center}
+.cta-box{background:linear-gradient(135deg,rgba(108,99,255,.15),rgba(0,212,170,.08));border:1px solid rgba(108,99,255,.25);border-radius:24px;padding:80px 60px;max-width:800px;margin:0 auto}
+.cta-box h2{font-family:'Space Grotesk',sans-serif;font-size:clamp(28px,4vw,48px);font-weight:700;letter-spacing:-1px;margin-bottom:16px}
+.cta-box p{color:var(--muted);font-size:17px;margin-bottom:40px}
+
+/* FOOTER */
+footer{position:relative;z-index:1;padding:40px 60px;border-top:1px solid var(--border);display:flex;justify-content:space-between;align-items:center;flex-wrap:gap}
+.footer-logo{font-family:'Space Grotesk',sans-serif;font-size:18px;font-weight:700}
+.footer-logo span{color:var(--accent)}
+footer p{font-size:13px;color:var(--muted)}
+
+/* ANIMATIONS */
+.fade-in{opacity:0;transform:translateY(30px);transition:opacity .7s ease,transform .7s ease}
+.fade-in.visible{opacity:1;transform:translateY(0)}
+</style>
+</head>
+<body>
+<canvas id="bg-canvas"></canvas>
+
+<nav>
+  <div class="nav-logo">Analyti<span>Q</span></div>
+  <div class="nav-links">
+    <a href="#features">Features</a>
+    <a href="#how">How it works</a>
+    <a href="/login" class="nav-cta">Sign In →</a>
+  </div>
+</nav>
+
+<section class="hero">
+  <div class="hero-badge">✦ AI-Powered Analytics</div>
+  <h1>Turn raw data into<br><span class="line2">revenue intelligence</span></h1>
+  <p class="hero-sub">Upload your e-commerce data and get instant insights — interactive charts, ML predictions, and revenue breakdowns in seconds.</p>
+  <div class="hero-btns">
+    <a href="/login" class="btn-primary">Start Analyzing <span>→</span></a>
+    <a href="#features" class="btn-secondary">See Features</a>
+  </div>
+  <div class="hero-stats">
+    <div class="stat-item"><div class="stat-num">500<span>+</span></div><div class="stat-label">Records Processed</div></div>
+    <div class="stat-item"><div class="stat-num">99<span>%</span></div><div class="stat-label">Prediction Accuracy</div></div>
+    <div class="stat-item"><div class="stat-num">10<span>s</span></div><div class="stat-label">Time to Insights</div></div>
+  </div>
+</section>
+
+<section class="section" id="features">
+  <div class="fade-in">
+    <div class="section-label">Platform Capabilities</div>
+    <h2 class="section-title">Everything your data needs</h2>
+    <p class="section-sub">From raw spreadsheets to boardroom-ready intelligence — all in one platform.</p>
+  </div>
+  <div class="features-grid">
+    <div class="feat-card fade-in"><div class="feat-icon purple">📊</div><div class="feat-title">Revenue Analytics</div><div class="feat-desc">Total revenue, AOV, top/bottom orders with real-time breakdown by product and category.</div></div>
+    <div class="feat-card fade-in"><div class="feat-icon teal">📈</div><div class="feat-title">Time Series Trends</div><div class="feat-desc">Daily revenue with 7-day moving averages. Spot seasonality and growth patterns instantly.</div></div>
+    <div class="feat-card fade-in"><div class="feat-icon red">🤖</div><div class="feat-title">ML Predictions</div><div class="feat-desc">Linear Regression and Random Forest models trained on your data, with R² and MAE metrics.</div></div>
+    <div class="feat-card fade-in"><div class="feat-icon orange">🔥</div><div class="feat-title">Correlation Heatmap</div><div class="feat-desc">Understand relationships between Quantity, Price, and Revenue across your dataset.</div></div>
+    <div class="feat-card fade-in"><div class="feat-icon blue">📁</div><div class="feat-title">CSV & XLSX Upload</div><div class="feat-desc">Drag and drop your files. Supports both CSV and Excel formats with instant processing.</div></div>
+    <div class="feat-card fade-in"><div class="feat-icon pink">🎯</div><div class="feat-title">Distribution Analysis</div><div class="feat-desc">Quantity and revenue distributions with outlier detection via boxplot visualization.</div></div>
+  </div>
+</section>
+
+<section class="how-section" id="how">
+  <div style="text-align:center" class="fade-in">
+    <div class="section-label">Workflow</div>
+    <h2 class="section-title">Three steps to clarity</h2>
+  </div>
+  <div class="steps fade-in">
+    <div class="step"><div class="step-num">1</div><div class="step-title">Sign In</div><div class="step-desc">Log into your secure dashboard in seconds</div></div>
+    <div class="step"><div class="step-num">2</div><div class="step-title">Upload Data</div><div class="step-desc">Drop your CSV or Excel file — we handle the rest</div></div>
+    <div class="step"><div class="step-num">3</div><div class="step-title">Get Insights</div><div class="step-desc">Explore interactive charts and ML model results</div></div>
+  </div>
+</section>
+
+<section class="cta-section">
+  <div class="cta-box fade-in">
+    <h2>Ready to understand your data?</h2>
+    <p>Sign in and load the demo dataset — no setup required.</p>
+    <a href="/login" class="btn-primary">Launch Dashboard →</a>
+  </div>
+</section>
+
+<footer>
+  <div class="footer-logo">Analyti<span>Q</span></div>
+  <p>© 2024 AnalytiQ Platform. Built for e-commerce intelligence.</p>
+</footer>
+
+<script>
+// Animated particle canvas
+const canvas = document.getElementById('bg-canvas');
+const ctx = canvas.getContext('2d');
+let W, H, particles = [];
+function resize(){ W=canvas.width=window.innerWidth; H=canvas.height=window.innerHeight; }
+resize(); window.addEventListener('resize', resize);
+function rand(a,b){ return a+Math.random()*(b-a); }
+class Particle {
+  constructor(){ this.reset(); }
+  reset(){
+    this.x=rand(0,W); this.y=rand(0,H);
+    this.r=rand(0.5,2.5); this.vx=rand(-0.3,0.3); this.vy=rand(-0.3,0.3);
+    this.alpha=rand(0.05,0.3);
+    this.c=Math.random()>.7?'108,99,255':Math.random()>.5?'0,212,170':'255,255,255';
+  }
+  update(){
+    this.x+=this.vx; this.y+=this.vy;
+    if(this.x<0||this.x>W||this.y<0||this.y>H) this.reset();
+  }
+  draw(){
+    ctx.save();
+    ctx.globalAlpha=this.alpha;
+    ctx.fillStyle=`rgb(${this.c})`;
+    ctx.beginPath();
+    ctx.arc(this.x,this.y,this.r,0,Math.PI*2);
+    ctx.fill();
+    ctx.restore();
+  }
+}
+for(let i=0;i<120;i++) particles.push(new Particle());
+
+// Draw grid
+function drawGrid(){
+  ctx.save();
+  ctx.strokeStyle='rgba(108,99,255,0.04)';
+  ctx.lineWidth=1;
+  let step=60;
+  for(let x=0;x<W;x+=step){ctx.beginPath();ctx.moveTo(x,0);ctx.lineTo(x,H);ctx.stroke();}
+  for(let y=0;y<H;y+=step){ctx.beginPath();ctx.moveTo(0,y);ctx.lineTo(W,y);ctx.stroke();}
+  ctx.restore();
+}
+
+function animate(){
+  ctx.clearRect(0,0,W,H);
+  drawGrid();
+  // Connect nearby particles
+  for(let i=0;i<particles.length;i++){
+    for(let j=i+1;j<particles.length;j++){
+      let dx=particles[i].x-particles[j].x, dy=particles[i].y-particles[j].y;
+      let d=Math.sqrt(dx*dx+dy*dy);
+      if(d<120){
+        ctx.save();
+        ctx.globalAlpha=(1-d/120)*0.06;
+        ctx.strokeStyle='#6c63ff';
+        ctx.lineWidth=0.5;
+        ctx.beginPath();
+        ctx.moveTo(particles[i].x,particles[i].y);
+        ctx.lineTo(particles[j].x,particles[j].y);
+        ctx.stroke();
+        ctx.restore();
+      }
+    }
+  }
+  particles.forEach(p=>{p.update();p.draw();});
+  requestAnimationFrame(animate);
+}
+animate();
+
+// Scroll reveal
+const observer = new IntersectionObserver((entries)=>{
+  entries.forEach(e=>{if(e.isIntersecting) e.target.classList.add('visible');});
+},{threshold:0.1});
+document.querySelectorAll('.fade-in').forEach(el=>observer.observe(el));
+</script>
+</body>
+</html>

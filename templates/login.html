@@ -1,0 +1,172 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Sign In — AnalytiQ</title>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet">
+<style>
+*{margin:0;padding:0;box-sizing:border-box}
+:root{
+  --ink:#0a0a14;
+  --surface:#0f0f1e;
+  --card:rgba(255,255,255,0.05);
+  --border:rgba(255,255,255,0.08);
+  --accent:#6c63ff;
+  --accent2:#00d4aa;
+  --text:#e8e8f0;
+  --muted:rgba(232,232,240,0.45);
+  --error:#ff6b6b;
+}
+body{background:var(--ink);color:var(--text);font-family:'Inter',sans-serif;min-height:100vh;display:flex;overflow:hidden}
+canvas#bg{position:fixed;top:0;left:0;width:100%;height:100%;z-index:0}
+
+/* SPLIT LAYOUT */
+.left-panel{position:relative;z-index:1;width:45%;min-height:100vh;display:flex;flex-direction:column;justify-content:center;align-items:center;padding:60px;border-right:1px solid var(--border);background:rgba(10,10,20,0.6);backdrop-filter:blur(30px)}
+.right-panel{position:relative;z-index:1;flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:60px;background:rgba(5,5,15,0.4)}
+
+/* LOGO */
+.logo{font-family:'Space Grotesk',sans-serif;font-size:24px;font-weight:700;color:#fff;position:absolute;top:40px;left:60px}
+.logo span{color:var(--accent)}
+
+/* FORM CARD */
+.form-card{width:100%;max-width:400px}
+.form-title{font-family:'Space Grotesk',sans-serif;font-size:32px;font-weight:700;letter-spacing:-0.5px;margin-bottom:8px}
+.form-sub{color:var(--muted);font-size:14px;margin-bottom:40px;line-height:1.6}
+.form-sub a{color:var(--accent);text-decoration:none}
+
+.field{margin-bottom:20px}
+.field label{display:block;font-size:13px;font-weight:500;color:rgba(232,232,240,.7);margin-bottom:8px;letter-spacing:.2px}
+.field input{width:100%;background:rgba(255,255,255,.04);border:1px solid var(--border);border-radius:10px;padding:14px 16px;font-size:15px;color:var(--text);font-family:'Inter',sans-serif;outline:none;transition:all .2s}
+.field input::placeholder{color:var(--muted)}
+.field input:focus{border-color:var(--accent);background:rgba(108,99,255,.06);box-shadow:0 0 0 3px rgba(108,99,255,.12)}
+
+.demo-hint{background:rgba(0,212,170,.08);border:1px solid rgba(0,212,170,.2);border-radius:10px;padding:14px 16px;font-size:13px;color:rgba(0,212,170,.9);margin-bottom:28px;line-height:1.6}
+.demo-hint strong{color:var(--accent2)}
+
+.btn-login{width:100%;background:var(--accent);color:#fff;border:none;border-radius:10px;padding:15px;font-size:15px;font-weight:600;cursor:pointer;font-family:'Inter',sans-serif;transition:all .2s;display:flex;align-items:center;justify-content:center;gap:8px}
+.btn-login:hover{background:#7c74ff;transform:translateY(-1px);box-shadow:0 8px 30px rgba(108,99,255,.4)}
+.btn-login:disabled{opacity:.6;cursor:not-allowed;transform:none}
+
+.divider{display:flex;align-items:center;gap:16px;margin:24px 0;color:var(--muted);font-size:13px}
+.divider::before,.divider::after{content:'';flex:1;height:1px;background:var(--border)}
+
+.btn-demo{width:100%;background:transparent;color:var(--text);border:1px solid var(--border);border-radius:10px;padding:14px;font-size:14px;font-weight:500;cursor:pointer;font-family:'Inter',sans-serif;transition:all .2s}
+.btn-demo:hover{border-color:rgba(255,255,255,.25);background:var(--card)}
+
+.error-msg{background:rgba(255,107,107,.1);border:1px solid rgba(255,107,107,.3);border-radius:8px;padding:12px 16px;font-size:13px;color:var(--error);margin-bottom:16px;display:none}
+.error-msg.show{display:block}
+
+/* RIGHT SIDE INFO */
+.right-content{max-width:420px;text-align:left}
+.right-content h2{font-family:'Space Grotesk',sans-serif;font-size:38px;font-weight:700;letter-spacing:-1px;line-height:1.2;margin-bottom:20px}
+.right-content h2 em{color:var(--accent);font-style:normal}
+.right-content p{color:var(--muted);font-size:16px;line-height:1.7;margin-bottom:40px}
+.feature-list{display:flex;flex-direction:column;gap:16px}
+.feat-item{display:flex;align-items:flex-start;gap:12px}
+.feat-check{width:22px;height:22px;border-radius:50%;background:rgba(0,212,170,.15);border:1px solid rgba(0,212,170,.3);display:flex;align-items:center;justify-content:center;font-size:11px;color:var(--accent2);flex-shrink:0;margin-top:2px}
+.feat-text{font-size:14px;color:rgba(232,232,240,.75);line-height:1.5}
+.feat-text strong{color:var(--text);font-weight:500}
+
+/* SPINNER */
+.spinner{width:18px;height:18px;border:2px solid rgba(255,255,255,.3);border-top-color:#fff;border-radius:50%;animation:spin .7s linear infinite;display:none}
+@keyframes spin{to{transform:rotate(360deg)}}
+
+@media(max-width:768px){
+  .left-panel{width:100%;border-right:none;min-height:100vh}
+  .right-panel{display:none}
+}
+</style>
+</head>
+<body>
+<canvas id="bg"></canvas>
+<div class="left-panel">
+  <div class="logo">Analyti<span>Q</span></div>
+  <div class="form-card">
+    <div class="form-title">Welcome back</div>
+    <p class="form-sub">Sign in to access your analytics dashboard.</p>
+    <div class="demo-hint">🔑 Demo credentials — Email: <strong>admin@analytiq.com</strong> · Password: <strong>admin123</strong></div>
+    <div class="error-msg" id="error-msg">Invalid email or password. Please try again.</div>
+    <div class="field">
+      <label>Email address</label>
+      <input type="email" id="email" placeholder="you@company.com" value="admin@analytiq.com">
+    </div>
+    <div class="field">
+      <label>Password</label>
+      <input type="password" id="password" placeholder="••••••••" value="admin123">
+    </div>
+    <button class="btn-login" id="login-btn" onclick="doLogin()">
+      <span id="btn-text">Sign In</span>
+      <div class="spinner" id="spinner"></div>
+    </button>
+    <div class="divider">or</div>
+    <button class="btn-demo" onclick="fillDemo()">Continue with demo account</button>
+  </div>
+</div>
+
+<div class="right-panel">
+  <div class="right-content">
+    <h2>E-Commerce data,<br><em>finally decoded</em></h2>
+    <p>From CSV uploads to ML-powered revenue forecasts — every insight you need, in one place.</p>
+    <div class="feature-list">
+      <div class="feat-item"><div class="feat-check">✓</div><div class="feat-text"><strong>Instant upload</strong> — CSV and Excel files processed in seconds</div></div>
+      <div class="feat-item"><div class="feat-check">✓</div><div class="feat-text"><strong>12+ visualizations</strong> — Revenue, trends, distributions, heatmaps</div></div>
+      <div class="feat-item"><div class="feat-check">✓</div><div class="feat-text"><strong>ML predictions</strong> — Linear Regression and Random Forest models</div></div>
+      <div class="feat-item"><div class="feat-check">✓</div><div class="feat-text"><strong>No setup required</strong> — Load demo data and explore immediately</div></div>
+    </div>
+  </div>
+</div>
+
+<script>
+const canvas = document.getElementById('bg');
+const ctx = canvas.getContext('2d');
+let W,H;
+function resize(){W=canvas.width=window.innerWidth;H=canvas.height=window.innerHeight;}
+resize(); window.addEventListener('resize',resize);
+let t=0;
+function draw(){
+  ctx.clearRect(0,0,W,H);
+  ctx.save();
+  // Gradient orbs
+  let g1=ctx.createRadialGradient(W*.2,H*.3,0,W*.2,H*.3,400);
+  g1.addColorStop(0,'rgba(108,99,255,0.12)'); g1.addColorStop(1,'transparent');
+  ctx.fillStyle=g1; ctx.fillRect(0,0,W,H);
+  let g2=ctx.createRadialGradient(W*.8+Math.sin(t*.3)*60,H*.7,0,W*.8,H*.7,350);
+  g2.addColorStop(0,'rgba(0,212,170,0.08)'); g2.addColorStop(1,'transparent');
+  ctx.fillStyle=g2; ctx.fillRect(0,0,W,H);
+  let g3=ctx.createRadialGradient(W*.5+Math.cos(t*.2)*80,H*.1,0,W*.5,H*.1,300);
+  g3.addColorStop(0,'rgba(108,99,255,0.06)'); g3.addColorStop(1,'transparent');
+  ctx.fillStyle=g3; ctx.fillRect(0,0,W,H);
+  ctx.restore();
+  t+=0.01;
+  requestAnimationFrame(draw);
+}
+draw();
+
+function fillDemo(){
+  document.getElementById('email').value='admin@analytiq.com';
+  document.getElementById('password').value='admin123';
+}
+
+async function doLogin(){
+  const email=document.getElementById('email').value.trim();
+  const password=document.getElementById('password').value;
+  const btn=document.getElementById('login-btn');
+  const spinner=document.getElementById('spinner');
+  const btnText=document.getElementById('btn-text');
+  const errMsg=document.getElementById('error-msg');
+  if(!email||!password){errMsg.textContent='Please enter email and password.';errMsg.classList.add('show');return;}
+  btn.disabled=true; spinner.style.display='block'; btnText.textContent='Signing in...'; errMsg.classList.remove('show');
+  try{
+    const res=await fetch('/login',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({email,password})});
+    const data=await res.json();
+    if(data.success){ window.location.href='/dashboard'; }
+    else{ errMsg.textContent=data.error||'Invalid credentials.'; errMsg.classList.add('show'); }
+  }catch(e){ errMsg.textContent='Connection error. Please try again.'; errMsg.classList.add('show'); }
+  finally{ btn.disabled=false; spinner.style.display='none'; btnText.textContent='Sign In'; }
+}
+
+document.getElementById('password').addEventListener('keydown',e=>{if(e.key==='Enter') doLogin();});
+</script>
+</body>
+</html>

@@ -1,0 +1,580 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Dashboard — AnalytiQ</title>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet">
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
+<style>
+*{margin:0;padding:0;box-sizing:border-box}
+:root{
+  --ink:#0a0a14;--surface:#0f0f1e;--panel:#13131f;
+  --card:rgba(255,255,255,0.04);--card-h:rgba(255,255,255,0.06);
+  --border:rgba(255,255,255,0.07);--border-h:rgba(255,255,255,0.14);
+  --accent:#6c63ff;--accent2:#00d4aa;--accent3:#ff6b6b;--accent4:#f59e0b;
+  --text:#e8e8f0;--muted:rgba(232,232,240,0.45);--muted2:rgba(232,232,240,0.25);
+  --sidebar:220px;
+}
+body{background:var(--ink);color:var(--text);font-family:'Inter',sans-serif;display:flex;min-height:100vh;overflow-x:hidden}
+
+/* SIDEBAR */
+.sidebar{width:var(--sidebar);background:var(--panel);border-right:1px solid var(--border);display:flex;flex-direction:column;position:fixed;top:0;left:0;height:100vh;z-index:50;padding:0}
+.sidebar-logo{padding:28px 24px 20px;font-family:'Space Grotesk',sans-serif;font-size:20px;font-weight:700;border-bottom:1px solid var(--border)}
+.sidebar-logo span{color:var(--accent)}
+.sidebar-nav{flex:1;padding:20px 12px;display:flex;flex-direction:column;gap:4px;overflow-y:auto}
+.nav-item{display:flex;align-items:center;gap:10px;padding:10px 14px;border-radius:8px;cursor:pointer;font-size:13px;font-weight:500;color:var(--muted);transition:all .2s;text-decoration:none}
+.nav-item:hover{background:var(--card);color:var(--text)}
+.nav-item.active{background:rgba(108,99,255,.15);color:#fff;border:1px solid rgba(108,99,255,.2)}
+.nav-item .icon{font-size:16px;width:20px;text-align:center}
+.sidebar-bottom{padding:16px 12px;border-top:1px solid var(--border)}
+.user-chip{display:flex;align-items:center;gap:10px;padding:10px 12px;border-radius:8px;background:var(--card)}
+.user-avatar{width:32px;height:32px;border-radius:50%;background:linear-gradient(135deg,var(--accent),var(--accent2));display:flex;align-items:center;justify-content:center;font-size:12px;font-weight:700;color:#fff;flex-shrink:0}
+.user-name{font-size:13px;font-weight:500;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.user-role{font-size:11px;color:var(--muted)}
+.sidebar-bottom a{display:block;text-align:center;margin-top:10px;color:var(--muted);font-size:12px;text-decoration:none;padding:8px;border-radius:6px;transition:.2s}
+.sidebar-bottom a:hover{background:rgba(255,107,107,.1);color:var(--accent3)}
+
+/* MAIN */
+.main{margin-left:var(--sidebar);flex:1;display:flex;flex-direction:column;min-height:100vh}
+.topbar{padding:20px 32px;border-bottom:1px solid var(--border);display:flex;align-items:center;justify-content:space-between;background:rgba(10,10,20,.8);backdrop-filter:blur(20px);position:sticky;top:0;z-index:40}
+.page-title{font-family:'Space Grotesk',sans-serif;font-size:22px;font-weight:700;letter-spacing:-.3px}
+.topbar-right{display:flex;align-items:center;gap:12px}
+.badge-live{background:rgba(0,212,170,.1);border:1px solid rgba(0,212,170,.25);color:var(--accent2);font-size:11px;font-weight:600;padding:4px 10px;border-radius:100px;display:flex;align-items:center;gap:5px}
+.badge-live::before{content:'';width:5px;height:5px;border-radius:50%;background:var(--accent2);animation:blink 1.5s infinite}
+@keyframes blink{0%,100%{opacity:1}50%{opacity:.3}}
+
+/* CONTENT */
+.content{padding:28px 32px;flex:1}
+
+/* UPLOAD ZONE */
+.upload-section{background:var(--card);border:1.5px dashed var(--border-h);border-radius:16px;padding:40px;text-align:center;transition:all .3s;margin-bottom:28px;position:relative;overflow:hidden}
+.upload-section.drag-over{border-color:var(--accent);background:rgba(108,99,255,.08)}
+.upload-icon{font-size:40px;margin-bottom:12px}
+.upload-title{font-size:16px;font-weight:600;margin-bottom:6px}
+.upload-sub{font-size:13px;color:var(--muted);margin-bottom:20px}
+.upload-btns{display:flex;gap:12px;justify-content:center;flex-wrap:wrap}
+.btn-upload{background:var(--accent);color:#fff;border:none;border-radius:8px;padding:11px 24px;font-size:13px;font-weight:600;cursor:pointer;font-family:'Inter',sans-serif;transition:all .2s}
+.btn-upload:hover{background:#7c74ff}
+.btn-demo{background:transparent;color:var(--text);border:1px solid var(--border-h);border-radius:8px;padding:10px 22px;font-size:13px;font-weight:500;cursor:pointer;font-family:'Inter',sans-serif;transition:all .2s}
+.btn-demo:hover{background:var(--card-h)}
+#file-input{display:none}
+.upload-progress{margin-top:16px;display:none}
+.progress-bar-wrap{background:rgba(255,255,255,.06);border-radius:100px;height:4px;overflow:hidden}
+.progress-bar{height:100%;background:linear-gradient(90deg,var(--accent),var(--accent2));border-radius:100px;transition:width .3s;width:0%}
+
+/* KPI CARDS */
+.kpi-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:16px;margin-bottom:24px}
+.kpi-card{background:var(--card);border:1px solid var(--border);border-radius:14px;padding:22px 24px;transition:all .2s;position:relative;overflow:hidden}
+.kpi-card::after{content:'';position:absolute;top:0;right:0;width:60px;height:60px;border-radius:50%;opacity:.12;transform:translate(20px,-20px)}
+.kpi-card.purple::after{background:var(--accent)}
+.kpi-card.teal::after{background:var(--accent2)}
+.kpi-card.orange::after{background:var(--accent4)}
+.kpi-card.red::after{background:var(--accent3)}
+.kpi-card:hover{border-color:var(--border-h);transform:translateY(-2px)}
+.kpi-icon{font-size:18px;margin-bottom:12px}
+.kpi-label{font-size:12px;color:var(--muted);font-weight:500;text-transform:uppercase;letter-spacing:.5px;margin-bottom:6px}
+.kpi-value{font-family:'Space Grotesk',sans-serif;font-size:26px;font-weight:700;color:#fff;letter-spacing:-.5px}
+.kpi-sub{font-size:11px;color:var(--muted);margin-top:4px}
+
+/* CHART GRID */
+.chart-grid{display:grid;gap:20px}
+.chart-row-2{grid-template-columns:1fr 1fr}
+.chart-row-3{grid-template-columns:2fr 1fr}
+.chart-row-full{grid-template-columns:1fr}
+.chart-card{background:var(--card);border:1px solid var(--border);border-radius:14px;padding:24px;transition:border-color .2s}
+.chart-card:hover{border-color:var(--border-h)}
+.chart-header{display:flex;align-items:center;justify-content:space-between;margin-bottom:20px}
+.chart-title{font-size:14px;font-weight:600;font-family:'Space Grotesk',sans-serif}
+.chart-badge{font-size:10px;font-weight:600;letter-spacing:.5px;text-transform:uppercase;padding:3px 8px;border-radius:4px}
+.chart-badge.purple{background:rgba(108,99,255,.15);color:var(--accent)}
+.chart-badge.teal{background:rgba(0,212,170,.1);color:var(--accent2)}
+.chart-badge.orange{background:rgba(245,158,11,.1);color:var(--accent4)}
+.chart-badge.red{background:rgba(255,107,107,.1);color:var(--accent3)}
+.chart-canvas-wrap{position:relative}
+canvas{max-height:300px}
+
+/* ML SECTION */
+.ml-section{margin-top:24px}
+.ml-grid{display:grid;grid-template-columns:1fr 1fr;gap:16px;margin-bottom:20px}
+.ml-card{background:var(--card);border:1px solid var(--border);border-radius:14px;padding:24px}
+.ml-model-name{font-family:'Space Grotesk',sans-serif;font-size:15px;font-weight:600;margin-bottom:4px}
+.ml-model-sub{font-size:12px;color:var(--muted);margin-bottom:20px}
+.ml-metrics{display:flex;gap:24px}
+.ml-metric{text-align:center}
+.ml-metric-val{font-family:'Space Grotesk',sans-serif;font-size:28px;font-weight:700;color:#fff}
+.ml-metric-val.accent{color:var(--accent2)}
+.ml-metric-label{font-size:11px;color:var(--muted);text-transform:uppercase;letter-spacing:.5px;margin-top:3px}
+.ml-bar{height:6px;border-radius:100px;background:rgba(255,255,255,.06);margin-top:16px;overflow:hidden}
+.ml-bar-fill{height:100%;border-radius:100px;transition:width 1s ease}
+
+/* TABLE */
+.table-wrap{overflow-x:auto;margin-top:4px}
+table{width:100%;border-collapse:collapse;font-size:13px}
+thead th{padding:10px 14px;text-align:left;font-size:11px;font-weight:600;color:var(--muted);text-transform:uppercase;letter-spacing:.5px;border-bottom:1px solid var(--border)}
+tbody tr{border-bottom:1px solid rgba(255,255,255,.04);transition:background .15s}
+tbody tr:hover{background:rgba(255,255,255,.02)}
+tbody td{padding:10px 14px;color:var(--text)}
+.tag{display:inline-block;padding:2px 8px;border-radius:4px;font-size:10px;font-weight:600}
+.tag.electronics{background:rgba(108,99,255,.15);color:var(--accent)}
+.tag.accessories{background:rgba(0,212,170,.1);color:var(--accent2)}
+.tag.revenue{background:rgba(245,158,11,.1);color:var(--accent4)}
+
+/* HEATMAP */
+.heatmap-container{overflow-x:auto}
+.heatmap-table{border-collapse:separate;border-spacing:3px;font-size:12px}
+.heatmap-table th{padding:6px 10px;color:var(--muted);font-weight:500;font-size:11px}
+.hm-cell{width:70px;height:40px;border-radius:6px;text-align:center;vertical-align:middle;font-size:12px;font-weight:600;color:#fff}
+
+/* STATES */
+.empty-state{text-align:center;padding:60px 20px;color:var(--muted)}
+.empty-icon{font-size:40px;margin-bottom:12px;opacity:.5}
+.empty-msg{font-size:14px}
+
+/* LOADING */
+.loading-overlay{position:fixed;top:0;left:0;width:100%;height:100%;background:rgba(10,10,20,.85);backdrop-filter:blur(8px);z-index:200;display:none;align-items:center;justify-content:center;flex-direction:column;gap:16px}
+.loading-overlay.show{display:flex}
+.loader{width:40px;height:40px;border:3px solid rgba(108,99,255,.2);border-top-color:var(--accent);border-radius:50%;animation:spin .8s linear infinite}
+@keyframes spin{to{transform:rotate(360deg)}}
+.loading-text{color:var(--text);font-size:15px;font-weight:500}
+
+/* TOAST */
+.toast{position:fixed;bottom:24px;right:24px;background:var(--panel);border:1px solid var(--border);border-radius:10px;padding:14px 20px;font-size:13px;z-index:300;transform:translateY(80px);opacity:0;transition:all .3s;display:flex;align-items:center;gap:10px;max-width:320px}
+.toast.show{transform:translateY(0);opacity:1}
+.toast.success{border-color:rgba(0,212,170,.3)}
+.toast.error{border-color:rgba(255,107,107,.3)}
+
+/* SECTION DIVIDER */
+.section-divider{border:none;border-top:1px solid var(--border);margin:28px 0}
+.section-heading{font-family:'Space Grotesk',sans-serif;font-size:18px;font-weight:700;letter-spacing:-.3px;margin-bottom:16px;display:flex;align-items:center;gap:10px}
+.section-heading .dot{width:8px;height:8px;border-radius:50%;background:var(--accent)}
+
+@media(max-width:1100px){.kpi-grid{grid-template-columns:repeat(2,1fr)}}
+@media(max-width:900px){.chart-row-2,.chart-row-3{grid-template-columns:1fr}.ml-grid{grid-template-columns:1fr}}
+</style>
+</head>
+<body>
+<!-- LOADING OVERLAY -->
+<div class="loading-overlay" id="loading">
+  <div class="loader"></div>
+  <div class="loading-text" id="loading-text">Processing your data...</div>
+</div>
+
+<!-- TOAST -->
+<div class="toast" id="toast"><span id="toast-icon">✓</span><span id="toast-msg"></span></div>
+
+<!-- SIDEBAR -->
+<aside class="sidebar">
+  <div class="sidebar-logo">Analyti<span>Q</span></div>
+  <nav class="sidebar-nav">
+    <a class="nav-item active" href="#overview"><span class="icon">📊</span>Overview</a>
+    <a class="nav-item" href="#revenue"><span class="icon">💰</span>Revenue</a>
+    <a class="nav-item" href="#trends"><span class="icon">📈</span>Trends</a>
+    <a class="nav-item" href="#products"><span class="icon">📦</span>Products</a>
+    <a class="nav-item" href="#ml"><span class="icon">🤖</span>ML Models</a>
+    <a class="nav-item" href="#top-orders"><span class="icon">🏆</span>Top Orders</a>
+  </nav>
+  <div class="sidebar-bottom">
+    <div class="user-chip">
+      <div class="user-avatar">{{ user[0] | upper }}</div>
+      <div>
+        <div class="user-name">{{ user }}</div>
+        <div class="user-role">Admin</div>
+      </div>
+    </div>
+    <a href="/logout">Sign out</a>
+  </div>
+</aside>
+
+<!-- MAIN -->
+<div class="main">
+  <div class="topbar">
+    <div class="page-title">Analytics Dashboard</div>
+    <div class="topbar-right">
+      <div class="badge-live">Live</div>
+      <span style="font-size:13px;color:var(--muted)" id="data-info">No data loaded</span>
+    </div>
+  </div>
+
+  <div class="content">
+    <!-- UPLOAD -->
+    <div class="upload-section" id="drop-zone">
+      <div class="upload-icon">☁️</div>
+      <div class="upload-title">Upload your e-commerce data</div>
+      <div class="upload-sub">Drag & drop or browse — supports <strong>CSV</strong> and <strong>XLSX</strong> files</div>
+      <div class="upload-btns">
+        <button class="btn-upload" onclick="document.getElementById('file-input').click()">Browse File</button>
+        <button class="btn-demo" onclick="loadDemo()">Load Demo Data</button>
+      </div>
+      <input type="file" id="file-input" accept=".csv,.xlsx,.xls">
+      <div class="upload-progress" id="upload-progress">
+        <div style="font-size:12px;color:var(--muted);margin-bottom:8px" id="progress-label">Uploading...</div>
+        <div class="progress-bar-wrap"><div class="progress-bar" id="progress-bar"></div></div>
+      </div>
+    </div>
+
+    <!-- KPI -->
+    <section id="overview">
+      <div class="kpi-grid">
+        <div class="kpi-card purple"><div class="kpi-icon">📦</div><div class="kpi-label">Total Orders</div><div class="kpi-value" id="kpi-orders">—</div><div class="kpi-sub">Processed records</div></div>
+        <div class="kpi-card teal"><div class="kpi-icon">💰</div><div class="kpi-label">Total Revenue</div><div class="kpi-value" id="kpi-revenue">—</div><div class="kpi-sub">Sum of all orders</div></div>
+        <div class="kpi-card orange"><div class="kpi-icon">📊</div><div class="kpi-label">Avg Order Value</div><div class="kpi-value" id="kpi-aov">—</div><div class="kpi-sub">Mean revenue per order</div></div>
+        <div class="kpi-card red"><div class="kpi-icon">🏆</div><div class="kpi-label">Max Order</div><div class="kpi-value" id="kpi-max">—</div><div class="kpi-sub">Highest single order</div></div>
+      </div>
+    </section>
+
+    <!-- CHARTS ROW 1 -->
+    <section id="revenue">
+      <div class="section-heading"><div class="dot"></div>Revenue Breakdown</div>
+      <div class="chart-grid chart-row-2">
+        <div class="chart-card">
+          <div class="chart-header"><div class="chart-title">Revenue by Product</div><div class="chart-badge purple">Bar</div></div>
+          <div class="chart-canvas-wrap"><canvas id="chart-product"></canvas></div>
+        </div>
+        <div class="chart-card">
+          <div class="chart-header"><div class="chart-title">Revenue by Category</div><div class="chart-badge teal">Donut</div></div>
+          <div class="chart-canvas-wrap"><canvas id="chart-category"></canvas></div>
+        </div>
+      </div>
+    </section>
+
+    <hr class="section-divider">
+
+    <!-- TRENDS -->
+    <section id="trends">
+      <div class="section-heading"><div class="dot"></div>Time Series & Distributions</div>
+      <div class="chart-grid chart-row-full" style="margin-bottom:20px">
+        <div class="chart-card">
+          <div class="chart-header"><div class="chart-title">Daily Revenue + 7-Day Moving Average</div><div class="chart-badge orange">Line</div></div>
+          <div class="chart-canvas-wrap"><canvas id="chart-timeseries"></canvas></div>
+        </div>
+      </div>
+      <div class="chart-grid chart-row-2" style="margin-bottom:20px">
+        <div class="chart-card">
+          <div class="chart-header"><div class="chart-title">Monthly Revenue Trend</div><div class="chart-badge teal">Line</div></div>
+          <div class="chart-canvas-wrap"><canvas id="chart-monthly"></canvas></div>
+        </div>
+        <div class="chart-card">
+          <div class="chart-header"><div class="chart-title">Revenue Distribution</div><div class="chart-badge purple">Histogram</div></div>
+          <div class="chart-canvas-wrap"><canvas id="chart-revdist"></canvas></div>
+        </div>
+      </div>
+      <div class="chart-grid chart-row-2">
+        <div class="chart-card">
+          <div class="chart-header"><div class="chart-title">Quantity Distribution</div><div class="chart-badge orange">Histogram</div></div>
+          <div class="chart-canvas-wrap"><canvas id="chart-qtydist"></canvas></div>
+        </div>
+        <div class="chart-card">
+          <div class="chart-header"><div class="chart-title">Correlation Heatmap</div><div class="chart-badge teal">Heatmap</div></div>
+          <div class="heatmap-container"><div id="heatmap-area"><div class="empty-state"><div class="empty-icon">🔥</div><div class="empty-msg">Upload data to view correlations</div></div></div></div>
+        </div>
+      </div>
+    </section>
+
+    <hr class="section-divider">
+
+    <!-- TOP ORDERS TABLE -->
+    <section id="top-orders">
+      <div class="section-heading"><div class="dot"></div>Top 10 Orders by Revenue</div>
+      <div class="chart-card">
+        <div id="top-table"><div class="empty-state"><div class="empty-icon">🏆</div><div class="empty-msg">Upload data to view top orders</div></div></div>
+      </div>
+    </section>
+
+    <hr class="section-divider">
+
+    <!-- ML SECTION -->
+    <section id="ml">
+      <div class="section-heading"><div class="dot"></div>Machine Learning Models</div>
+      <div class="ml-grid">
+        <div class="ml-card">
+          <div class="ml-model-name">Linear Regression</div>
+          <div class="ml-model-sub">Fast baseline model for revenue prediction</div>
+          <div class="ml-metrics">
+            <div class="ml-metric"><div class="ml-metric-val" id="lr-r2">—</div><div class="ml-metric-label">R² Score</div></div>
+            <div class="ml-metric"><div class="ml-metric-val" id="lr-mae">—</div><div class="ml-metric-label">MAE</div></div>
+          </div>
+          <div class="ml-bar"><div class="ml-bar-fill" id="lr-bar" style="background:linear-gradient(90deg,var(--accent),#9c94ff);width:0%"></div></div>
+        </div>
+        <div class="ml-card">
+          <div class="ml-model-name">Random Forest</div>
+          <div class="ml-model-sub">Ensemble model with higher accuracy</div>
+          <div class="ml-metrics">
+            <div class="ml-metric"><div class="ml-metric-val accent" id="rf-r2">—</div><div class="ml-metric-label">R² Score</div></div>
+            <div class="ml-metric"><div class="ml-metric-val" id="rf-mae">—</div><div class="ml-metric-label">MAE</div></div>
+          </div>
+          <div class="ml-bar"><div class="ml-bar-fill" id="rf-bar" style="background:linear-gradient(90deg,var(--accent2),#00e8b8);width:0%"></div></div>
+        </div>
+      </div>
+      <div class="chart-card">
+        <div class="chart-header"><div class="chart-title">Actual vs Predicted (Random Forest)</div><div class="chart-badge teal">Scatter</div></div>
+        <div class="chart-canvas-wrap"><canvas id="chart-ml"></canvas></div>
+      </div>
+    </section>
+
+  </div><!-- /content -->
+</div><!-- /main -->
+
+<script>
+const charts = {};
+const COLORS = {
+  accent:'#6c63ff', accent2:'#00d4aa', accent3:'#ff6b6b', accent4:'#f59e0b',
+  border:'rgba(255,255,255,0.07)', text:'rgba(232,232,240,0.7)',
+  grid:'rgba(255,255,255,0.04)'
+};
+
+Chart.defaults.color = COLORS.text;
+Chart.defaults.borderColor = COLORS.border;
+Chart.defaults.font.family = 'Inter';
+
+function palette(n){
+  const base=['#6c63ff','#00d4aa','#ff6b6b','#f59e0b','#3b82f6','#ec4899','#8b5cf6','#10b981'];
+  return base.slice(0,n);
+}
+
+function makeChart(id, type, labels, datasets, opts={}){
+  const ctx = document.getElementById(id);
+  if(!ctx) return;
+  if(charts[id]) charts[id].destroy();
+  charts[id] = new Chart(ctx, {
+    type, data:{labels, datasets},
+    options:{
+      responsive:true, maintainAspectRatio:true,
+      plugins:{legend:{display: opts.legend !== false, labels:{color:COLORS.text, boxWidth:10, padding:12, font:{size:12}}}, tooltip:{backgroundColor:'rgba(10,10,20,.95)',titleColor:'#fff',bodyColor:COLORS.text,borderColor:COLORS.border,borderWidth:1,padding:12,cornerRadius:8}},
+      scales: type==='pie'||type==='doughnut'?{}: {
+        x:{grid:{color:COLORS.grid},ticks:{color:COLORS.text,font:{size:11}},...(opts.xOpts||{})},
+        y:{grid:{color:COLORS.grid},ticks:{color:COLORS.text,font:{size:11},callback: opts.currency?v=>'₹'+fmt(v):undefined},...(opts.yOpts||{})}
+      },
+      ...opts.extra
+    }
+  });
+}
+
+function fmt(n){ return n>=1e7?(n/1e7).toFixed(1)+'Cr': n>=1e5?(n/1e5).toFixed(1)+'L': n>=1e3?(n/1e3).toFixed(0)+'K': Math.round(n).toLocaleString(); }
+function fmtFull(n){ return '₹'+Number(n).toLocaleString('en-IN',{maximumFractionDigits:0}); }
+
+function renderAll(data){
+  const a = data.analytics;
+  // KPIs
+  document.getElementById('kpi-orders').textContent = a.total_orders?.toLocaleString() || '—';
+  document.getElementById('kpi-revenue').textContent = a.total_revenue ? '₹'+fmt(a.total_revenue) : '—';
+  document.getElementById('kpi-aov').textContent = a.avg_order_value ? '₹'+fmt(a.avg_order_value) : '—';
+  document.getElementById('kpi-max').textContent = a.max_order ? '₹'+fmt(a.max_order) : '—';
+
+  // Product Bar
+  if(a.product_sales){
+    makeChart('chart-product','bar',a.product_sales.labels,[{
+      label:'Revenue',data:a.product_sales.values,
+      backgroundColor:palette(a.product_sales.labels.length).map(c=>c+'99'),
+      borderColor:palette(a.product_sales.labels.length),borderWidth:2,borderRadius:6
+    }],{currency:true});
+  }
+
+  // Category Donut
+  if(a.category_sales){
+    makeChart('chart-category','doughnut',a.category_sales.labels,[{
+      data:a.category_sales.values,backgroundColor:['#6c63ff','#00d4aa','#ff6b6b','#f59e0b'],borderWidth:0,hoverOffset:8
+    }],{extra:{cutout:'60%',plugins:{legend:{position:'bottom'}}}});
+  }
+
+  // Time Series
+  if(a.time_series){
+    makeChart('chart-timeseries','line',a.time_series.dates,[
+      {label:'Daily Revenue',data:a.time_series.daily,borderColor:'#6c63ff',backgroundColor:'rgba(108,99,255,.08)',tension:.3,pointRadius:0,borderWidth:1.5,fill:true},
+      {label:'7-Day Avg',data:a.time_series.moving_avg,borderColor:'#00d4aa',backgroundColor:'transparent',tension:.3,pointRadius:0,borderWidth:2.5,fill:false}
+    ],{currency:true,xOpts:{ticks:{maxTicksLimit:8}},extra:{interaction:{mode:'index',intersect:false}}});
+  }
+
+  // Monthly
+  if(a.monthly_revenue){
+    makeChart('chart-monthly','line',a.monthly_revenue.labels,[{
+      label:'Revenue',data:a.monthly_revenue.values,borderColor:'#00d4aa',backgroundColor:'rgba(0,212,170,.08)',tension:.4,pointRadius:4,pointBackgroundColor:'#00d4aa',fill:true,borderWidth:2
+    }],{currency:true});
+  }
+
+  // Revenue dist
+  if(a.revenue_dist){
+    makeChart('chart-revdist','bar',a.revenue_dist.bins.map(v=>'₹'+fmt(v)),[{
+      label:'Count',data:a.revenue_dist.counts,backgroundColor:'rgba(108,99,255,.5)',borderColor:'#6c63ff',borderWidth:1,borderRadius:3
+    }],{extra:{plugins:{legend:{display:false}}}});
+  }
+
+  // Qty dist
+  if(a.qty_dist){
+    makeChart('chart-qtydist','bar',a.qty_dist.bins,[{
+      label:'Count',data:a.qty_dist.counts,backgroundColor:'rgba(245,158,11,.5)',borderColor:'#f59e0b',borderWidth:1,borderRadius:3
+    }],{extra:{plugins:{legend:{display:false}}}});
+  }
+
+  // Heatmap
+  if(a.correlation){
+    renderHeatmap(a.correlation);
+  }
+
+  // Top orders table
+  if(a.top_orders){
+    renderTable(a.top_orders);
+  }
+
+  // ML
+  if(data.ml && !data.ml.error){
+    const ml = data.ml;
+    document.getElementById('lr-r2').textContent = ml.lr.r2;
+    document.getElementById('lr-mae').textContent = '₹'+fmt(ml.lr.mae);
+    document.getElementById('rf-r2').textContent = ml.rf.r2;
+    document.getElementById('rf-mae').textContent = '₹'+fmt(ml.rf.mae);
+    setTimeout(()=>{
+      document.getElementById('lr-bar').style.width = Math.max(0,Math.min(100, ml.lr.r2*100))+'%';
+      document.getElementById('rf-bar').style.width = Math.max(0,Math.min(100, ml.rf.r2*100))+'%';
+    }, 300);
+    if(ml.comparison){
+      const actual = ml.comparison.map(r=>r.Actual);
+      const predicted = ml.comparison.map(r=>r.Predicted_RF);
+      const min = Math.min(...actual,...predicted), max = Math.max(...actual,...predicted);
+      makeChart('chart-ml','scatter',null,[
+        {label:'Actual vs Predicted',data:actual.map((a,i)=>({x:a,y:predicted[i]})),backgroundColor:'rgba(0,212,170,.6)',pointRadius:5,pointHoverRadius:7},
+        {label:'Perfect Fit',data:[{x:min,y:min},{x:max,y:max}],type:'line',borderColor:'rgba(255,255,255,.2)',borderDash:[4,4],pointRadius:0,borderWidth:1.5}
+      ],{legend:true,xOpts:{title:{display:true,text:'Actual Revenue',color:COLORS.text}},yOpts:{title:{display:true,text:'Predicted Revenue',color:COLORS.text}},extra:{plugins:{legend:{display:true}}}});
+    }
+  }
+}
+
+function renderHeatmap(corr){
+  const labels = corr.labels;
+  const matrix = corr.matrix;
+  let html = '<table class="heatmap-table"><thead><tr><th></th>';
+  labels.forEach(l=>{ html+=`<th>${l}</th>`; });
+  html += '</tr></thead><tbody>';
+  matrix.forEach((row, i)=>{
+    html += `<tr><th style="padding:6px 10px;color:var(--muted);font-size:11px;white-space:nowrap">${labels[i]}</th>`;
+    row.forEach(v=>{
+      const abs = Math.abs(v);
+      let bg;
+      if(v > 0) bg = `rgba(0,212,170,${0.1+abs*0.8})`;
+      else if(v < 0) bg = `rgba(255,107,107,${0.1+abs*0.8})`;
+      else bg = 'rgba(255,255,255,0.04)';
+      html += `<td class="hm-cell" style="background:${bg}">${v.toFixed(2)}</td>`;
+    });
+    html += '</tr>';
+  });
+  html += '</tbody></table>';
+  document.getElementById('heatmap-area').innerHTML = html;
+}
+
+function renderTable(rows){
+  let html = '<div class="table-wrap"><table><thead><tr><th>Order ID</th><th>Customer</th><th>Product</th><th>Category</th><th>Qty</th><th>Price</th><th>Revenue</th></tr></thead><tbody>';
+  rows.forEach(r=>{
+    const cat = String(r.Category||'').toLowerCase();
+    html += `<tr>
+      <td style="font-family:monospace;color:var(--accent)">${r.OrderID||''}</td>
+      <td>${r.CustomerName||''}</td>
+      <td><strong>${r.Product||''}</strong></td>
+      <td><span class="tag ${cat}">${r.Category||''}</span></td>
+      <td>${r.Quantity||''}</td>
+      <td>₹${Number(r.Price||0).toLocaleString('en-IN')}</td>
+      <td><span class="tag revenue">₹${Number(r.Revenue||0).toLocaleString('en-IN',{maximumFractionDigits:0})}</span></td>
+    </tr>`;
+  });
+  html += '</tbody></table></div>';
+  document.getElementById('top-table').innerHTML = html;
+}
+
+function showLoading(msg='Processing your data...'){
+  document.getElementById('loading-text').textContent = msg;
+  document.getElementById('loading').classList.add('show');
+}
+function hideLoading(){ document.getElementById('loading').classList.remove('show'); }
+
+function showToast(msg, type='success'){
+  const t=document.getElementById('toast');
+  document.getElementById('toast-icon').textContent = type==='success'?'✓':'✗';
+  document.getElementById('toast-msg').textContent = msg;
+  t.className = `toast ${type} show`;
+  setTimeout(()=>t.classList.remove('show'), 3500);
+}
+
+function setDataInfo(rows, cols){
+  document.getElementById('data-info').textContent = `${rows} rows · ${cols.length} columns`;
+}
+
+async function loadDemo(){
+  showLoading('Loading demo dataset...');
+  try{
+    const res = await fetch('/api/demo-data');
+    const data = await res.json();
+    if(data.success){ renderAll(data); setDataInfo(data.rows, data.cols); showToast('Demo data loaded — 500 orders ready'); }
+    else showToast(data.error || 'Failed to load demo data', 'error');
+  }catch(e){ showToast('Connection error', 'error'); }
+  finally{ hideLoading(); }
+}
+
+async function uploadFile(file){
+  const formData = new FormData();
+  formData.append('file', file);
+  const prog = document.getElementById('upload-progress');
+  const bar = document.getElementById('progress-bar');
+  const label = document.getElementById('progress-label');
+  prog.style.display = 'block';
+  label.textContent = `Uploading ${file.name}...`;
+  bar.style.width = '30%';
+  showLoading('Uploading and processing...');
+  try{
+    bar.style.width = '60%';
+    const res = await fetch('/api/upload', {method:'POST', body:formData});
+    bar.style.width = '90%';
+    const data = await res.json();
+    bar.style.width = '100%';
+    if(data.success){
+      renderAll(data);
+      setDataInfo(data.rows, data.cols);
+      showToast(`${file.name} processed — ${data.rows} rows loaded`);
+    } else {
+      showToast(data.error||'Processing failed', 'error');
+    }
+  }catch(e){ showToast('Upload failed', 'error'); }
+  finally{ hideLoading(); setTimeout(()=>{ prog.style.display='none'; bar.style.width='0%'; }, 1000); }
+}
+
+// File input
+document.getElementById('file-input').addEventListener('change', e=>{
+  if(e.target.files[0]) uploadFile(e.target.files[0]);
+});
+
+// Drag & drop
+const dz = document.getElementById('drop-zone');
+dz.addEventListener('dragover', e=>{ e.preventDefault(); dz.classList.add('drag-over'); });
+dz.addEventListener('dragleave', ()=>dz.classList.remove('drag-over'));
+dz.addEventListener('drop', e=>{
+  e.preventDefault(); dz.classList.remove('drag-over');
+  const f = e.dataTransfer.files[0];
+  if(f) uploadFile(f);
+});
+
+// Smooth nav scroll
+document.querySelectorAll('.nav-item').forEach(item=>{
+  item.addEventListener('click', function(e){
+    const href = this.getAttribute('href');
+    if(href && href.startsWith('#')){
+      e.preventDefault();
+      document.querySelectorAll('.nav-item').forEach(n=>n.classList.remove('active'));
+      this.classList.add('active');
+      const target = document.querySelector(href);
+      if(target) target.scrollIntoView({behavior:'smooth', block:'start'});
+    }
+  });
+});
+
+// Auto-load: use server-preloaded data if available, else fetch
+window.addEventListener('load', ()=>{
+  const preload = {{ preload | tojson if preload else 'null' }};
+  if(preload && preload.success){
+    renderAll(preload);
+    setDataInfo(preload.rows, preload.cols);
+    showToast('Demo data loaded — 500 orders ready');
+  } else {
+    loadDemo();
+  }
+});
+</script>
+</body>
+</html>
